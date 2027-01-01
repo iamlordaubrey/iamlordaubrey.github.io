@@ -310,7 +310,7 @@
     }catch(e){feedback.textContent=e.message}
     finally{change.disabled=save.disabled=cancel.disabled=false}
    }
-   if(!root.hasAttribute('data-sample'))button(account,'Sign out',async()=>{await api('/session','DELETE',{});localStorage.removeItem(key);drafts.clear();await load()})
+   if(!root.hasAttribute('data-sample'))button(account,'Sign out',async()=>{await api('/session','DELETE',{});localStorage.removeItem(key);window.dispatchEvent(new Event('arena-session'));drafts.clear();await load()})
    composer(view)
   }else{
    for(const [provider,label] of [['google','Google'],['github','GitHub']]){
@@ -326,11 +326,34 @@
    const verifier=sessionStorage.getItem(key+'pkce')
    sessionStorage.removeItem(key+'pkce')
    const result=await api('/session','POST',{code,verifier})
-   localStorage.setItem(key,result.session)
+   localStorage.setItem(key,result.session);window.dispatchEvent(new Event('arena-session'))
    root.scrollIntoView()
   }
   await load()
   if(location.hash?.startsWith('#comment-'))highlight(location.hash)
  }catch(e){error(e);button(view,'Retry',load)}
 })()
-</script></article></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5398596ee82947b2b3b48e300d14704b"}'></script><!-- End Cloudflare Web Analytics --></html>
+</script></article></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><script>(()=>{
+ const api='https://aubrey-arena-comments.iamlordaubrey.workers.dev'
+ const key='arena:'+api
+ const link=document.createElement('a')
+ link.href=api+'/dashboard'
+ link.textContent='Dashboard'
+ let version=0
+ async function update(){
+  const v=++version
+  link.remove()
+  try{
+   const session=localStorage.getItem(key)
+   if(!session)return
+   const response=await fetch(api+'/profile',{headers:{Authorization:'Bearer '+session},cache:'no-store',redirect:'error'})
+   if(response.ok&&(await response.json()).author===true&&v===version&&localStorage.getItem(key)===session)
+    document.querySelector('footer').append(link)
+  }catch{}
+ }
+ addEventListener('arena-session',update)
+ addEventListener('storage',e=>{if(!e.key||e.key===key)update()})
+ addEventListener('pageshow',e=>{if(e.persisted)update()})
+ update()
+})()
+</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5398596ee82947b2b3b48e300d14704b"}'></script><!-- End Cloudflare Web Analytics --></html>

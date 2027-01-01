@@ -16,4 +16,27 @@
 <path d="M413 70l24-27M427 86l43-8M119 76L92 47" stroke-linecap="round"/>
 </g>
 <g fill="#faf6e9">
-<circle cx="155.0" cy="185" r="8"/><circle cx="178.0" cy="185" r="8"/><circle cx="201.0" cy="185" r="8"/><circle cx="224.0" cy="185" r="8"/><circle cx="247.0" cy="185" r="8"/><circle cx="270.0" cy="185" r="8"/><circle cx="293.0" cy="185" r="8"/><circle cx="316.0" cy="185" r="8"/><circle cx="339.0" cy="185" r="8"/><circle cx="362.0" cy="185" r="8"/><circle cx="385.0" cy="185" r="8"/><circle cx="143.5" cy="207" r="8"/><circle cx="166.5" cy="207" r="8"/><circle cx="189.5" cy="207" r="8"/><circle cx="212.5" cy="207" r="8"/><circle cx="235.5" cy="207" r="8"/><circle cx="258.5" cy="207" r="8"/><circle cx="281.5" cy="207" r="8"/><circle cx="304.5" cy="207" r="8"/><circle cx="327.5" cy="207" r="8"/><circle cx="350.5" cy="207" r="8"/><circle cx="373.5" cy="207" r="8"/><circle cx="396.5" cy="207" r="8"/><circle cx="132.0" cy="229" r="8"/><circle cx="155.0" cy="229" r="8"/><circle cx="178.0" cy="229" r="8"/><circle cx="201.0" cy="229" r="8"/><circle cx="224.0" cy="229" r="8"/><circle cx="247.0" cy="229" r="8"/><circle cx="270.0" cy="229" r="8"/><circle cx="293.0" cy="229" r="8"/><circle cx="316.0" cy="229" r="8"/><circle cx="339.0" cy="229" r="8"/><circle cx="362.0" cy="229" r="8"/><circle cx="385.0" cy="229" r="8"/><circle cx="408.0" cy="229" r="8"/></g><text x="185" y="98" font-family="monospace" font-size="20" font-weight="bold" fill="#252321">Here goes…</text></svg></div><section id="writing"><h2>Recent writing</h2><a class="post" data-topic="Python" href="https://iamlordaubrey.github.io/techie/2017/12/23/file-upload-without-saving-to-disk.html"><small>2017-12-23 · Python</small>File upload without saving to disk · Part 1</a><a class="post" data-topic="Blogging" href="https://iamlordaubrey.github.io/techie/2017/08/16/setting-up-a-blog-with-jekyll.html"><small>2017-08-16 · Blogging</small>Setting up a blog with Jekyll</a><a href="writing.html">View all writing</a></section></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5398596ee82947b2b3b48e300d14704b"}'></script><!-- End Cloudflare Web Analytics --></html>
+<circle cx="155.0" cy="185" r="8"/><circle cx="178.0" cy="185" r="8"/><circle cx="201.0" cy="185" r="8"/><circle cx="224.0" cy="185" r="8"/><circle cx="247.0" cy="185" r="8"/><circle cx="270.0" cy="185" r="8"/><circle cx="293.0" cy="185" r="8"/><circle cx="316.0" cy="185" r="8"/><circle cx="339.0" cy="185" r="8"/><circle cx="362.0" cy="185" r="8"/><circle cx="385.0" cy="185" r="8"/><circle cx="143.5" cy="207" r="8"/><circle cx="166.5" cy="207" r="8"/><circle cx="189.5" cy="207" r="8"/><circle cx="212.5" cy="207" r="8"/><circle cx="235.5" cy="207" r="8"/><circle cx="258.5" cy="207" r="8"/><circle cx="281.5" cy="207" r="8"/><circle cx="304.5" cy="207" r="8"/><circle cx="327.5" cy="207" r="8"/><circle cx="350.5" cy="207" r="8"/><circle cx="373.5" cy="207" r="8"/><circle cx="396.5" cy="207" r="8"/><circle cx="132.0" cy="229" r="8"/><circle cx="155.0" cy="229" r="8"/><circle cx="178.0" cy="229" r="8"/><circle cx="201.0" cy="229" r="8"/><circle cx="224.0" cy="229" r="8"/><circle cx="247.0" cy="229" r="8"/><circle cx="270.0" cy="229" r="8"/><circle cx="293.0" cy="229" r="8"/><circle cx="316.0" cy="229" r="8"/><circle cx="339.0" cy="229" r="8"/><circle cx="362.0" cy="229" r="8"/><circle cx="385.0" cy="229" r="8"/><circle cx="408.0" cy="229" r="8"/></g><text x="185" y="98" font-family="monospace" font-size="20" font-weight="bold" fill="#252321">Here goes…</text></svg></div><section id="writing"><h2>Recent writing</h2><a class="post" data-topic="Python" href="https://iamlordaubrey.github.io/techie/2017/12/23/file-upload-without-saving-to-disk.html"><small>2017-12-23 · Python</small>File upload without saving to disk · Part 1</a><a class="post" data-topic="Blogging" href="https://iamlordaubrey.github.io/techie/2017/08/16/setting-up-a-blog-with-jekyll.html"><small>2017-08-16 · Blogging</small>Setting up a blog with Jekyll</a><a href="writing.html">View all writing</a></section></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><script>(()=>{
+ const api='https://aubrey-arena-comments.iamlordaubrey.workers.dev'
+ const key='arena:'+api
+ const link=document.createElement('a')
+ link.href=api+'/dashboard'
+ link.textContent='Dashboard'
+ let version=0
+ async function update(){
+  const v=++version
+  link.remove()
+  try{
+   const session=localStorage.getItem(key)
+   if(!session)return
+   const response=await fetch(api+'/profile',{headers:{Authorization:'Bearer '+session},cache:'no-store',redirect:'error'})
+   if(response.ok&&(await response.json()).author===true&&v===version&&localStorage.getItem(key)===session)
+    document.querySelector('footer').append(link)
+  }catch{}
+ }
+ addEventListener('arena-session',update)
+ addEventListener('storage',e=>{if(!e.key||e.key===key)update()})
+ addEventListener('pageshow',e=>{if(e.persisted)update()})
+ update()
+})()
+</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5398596ee82947b2b3b48e300d14704b"}'></script><!-- End Cloudflare Web Analytics --></html>
