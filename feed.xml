@@ -5,9 +5,9 @@
     <description>Spilling my guts; Letting 'em out!</description>
     <link>https://iamlordaubrey.github.io/</link>
     <atom:link href="https://iamlordaubrey.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Thu, 04 Jan 2018 16:47:42 +0100</pubDate>
-    <lastBuildDate>Thu, 04 Jan 2018 16:47:42 +0100</lastBuildDate>
-    <generator>Jekyll v3.5.2</generator>
+    <pubDate>Fri, 01 Jan 2027 00:00:00 +0100</pubDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0100</lastBuildDate>
+    <item><title>I should probably start writing.</title><description>Somewhere between building things and figuring things out, I realised I should be documenting the experience.</description><pubDate>Fri, 01 Jan 2027 00:00:00 +0100</pubDate><link>https://iamlordaubrey.github.io/start-writing.html</link><guid>https://iamlordaubrey.github.io/start-writing.html</guid></item>
     
       <item>
         <title>File Upload without saving to disk - Part 1</title>
