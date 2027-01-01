@@ -59,8 +59,9 @@
 #conversation .pinLink{font:600 14px system-ui;color:#94391e}
 #conversation .entry a.tag{font:inherit;margin:0;text-decoration:none}
 #conversation .entry a.tag:hover{text-decoration:underline}
-#conversation .entry{scroll-margin:20px}
-#conversation .entry.jumpHighlight{border-radius:8px;animation:arena-glow 2s ease-out}
+#conversation .entry,#conversation .children .entry{scroll-margin:20px;padding:12px;margin-inline:-12px;border-radius:8px}
+@media(max-width:600px){#conversation .entry,#conversation .children .entry{padding-inline:8px;margin-inline:-8px}}
+#conversation .entry.jumpHighlight{animation:arena-glow 2s ease-out}
 @keyframes arena-glow{0%,32%{background-color:#f6e7c9}}
 @media(prefers-reduced-motion:reduce){#conversation .entry.jumpHighlight{animation-timing-function:steps(1,end)}}
 #conversation .children .children{margin-left:15px;padding-left:20px}
@@ -195,7 +196,9 @@
   const pin=comments.find(c=>c.pinned)
   for(const c of comments)if(c.parent){
    if(!branches.has(c.parent))branches.set(c.parent,[])
-   branches.get(c.parent).push(c)
+   const replies=branches.get(c.parent)
+   if(c.pinned)replies.unshift(c)
+   else replies.push(c)
   }
   function entry(box,c){
    const row=make(box,'div','entry'+(c.author?' author':'')+(c.pinned?' pinned':''))
