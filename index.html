@@ -49,12 +49,32 @@ a:active,summary:active{color:#70250f}
    if(!session)return
    const response=await fetch(api+'/profile',{headers:{Authorization:'Bearer '+session},cache:'no-store',redirect:'error'})
    if(response.ok&&(await response.json()).author===true&&v===version&&localStorage.getItem(key)===session)
-    document.querySelector('footer').append(link)
+    {document.querySelector('footer').append(link);return true}
   }catch{}
  }
  addEventListener('arena-session',update)
  addEventListener('storage',e=>{if(!e.key||e.key===key)update()})
  addEventListener('pageshow',e=>{if(e.persisted)update()})
- update()
+ window.arenaOwnerCheck=update()
 })()
-</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5398596ee82947b2b3b48e300d14704b"}'></script><!-- End Cloudflare Web Analytics --></html>
+</script><script>(()=>{
+ const pref='arena:exclude-traffic'
+ if(location.hostname!=='iamlordaubrey.github.io'||new URLSearchParams(location.search).get('arena-preview')==='1'||location.hash.startsWith('#arena='))return
+ function load(){
+  try{if(localStorage.getItem(pref)==='1')return}catch{}
+  const script=document.createElement('script')
+  script.type='module'
+  script.src='https://static.cloudflareinsights.com/beacon.min.js'
+  script.dataset.cfBeacon=JSON.stringify({token:'5398596ee82947b2b3b48e300d14704b'})
+  document.head.append(script)
+ }
+ let session
+ try{
+  if(localStorage.getItem(pref)==='1')return
+  session=localStorage.getItem('arena:https://aubrey-arena-comments.iamlordaubrey.workers.dev')
+ }catch{}
+ if(!session)return load()
+ if(window.arenaOwnerCheck)window.arenaOwnerCheck.then(owner=>{if(!owner)load()})
+ else fetch('https://aubrey-arena-comments.iamlordaubrey.workers.dev/profile',{headers:{Authorization:'Bearer '+session},redirect:'error',cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.author!==true)load()}).catch(()=>{})
+})()
+</script></html>

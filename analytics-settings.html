@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visit counting · Aubrey’s Arena</title>
+<style>body{width:min(90%,660px);margin:5vh auto;background:#fcf9ef;color:#203d34;font:18px/1.6 Georgia,serif}header{border-block:3px solid;padding:12px 0;font:bold 32px Georgia;letter-spacing:-.05em}h1{font:normal clamp(34px,6vw,48px)/1.1 Georgia;letter-spacing:-.04em}main{margin:42px 0}a{color:inherit;text-underline-offset:4px}button{background:#203d34;color:white;padding:13px 20px;font:600 15px system-ui;border:none;border-radius:26px;cursor:pointer}button:hover{background:#38624e;box-shadow:0 2px 0 #173529}button:active{background:#102e24}a:hover{color:#963818}:focus-visible{outline:2px solid #963818;outline-offset:3px}small{font:600 13px system-ui;color:#963818}</style>
+<header>Aubrey’s Arena</header><main><small>ANALYTICS SETTINGS</small><h1>Visits from this browser</h1>
+<p role="status">JavaScript is required to change this setting.</p><button hidden></button>
+<p>This setting applies to future page loads on this browser, even after you sign out. Clearing site data resets it. Signed-in author visits are automatically excluded.</p></main><a href="/">Back to Aubrey’s Arena</a>
+<script>
+const statusLine=document.querySelector('[role=status]'),button=document.querySelector('button'),pref='arena:exclude-traffic'
+function show(toggle=false){
+ try{
+  if(toggle){
+   if(localStorage.getItem(pref)==='1')localStorage.removeItem(pref)
+   else localStorage.setItem(pref,'1')
+  }
+  const off=localStorage.getItem(pref)==='1'
+  statusLine.textContent=off?'Visits from this browser are excluded.':'Visits from this browser can count when you’re signed out.'
+  button.textContent=off?'Resume counting visits':'Exclude this browser'
+  button.hidden=false
+ }catch{statusLine.textContent='Browser storage is unavailable. This preference cannot be saved.';button.hidden=true}
+}
+button.onclick=()=>show(true)
+show()
+</script></html>
