@@ -116,7 +116,7 @@ a:active,summary:active{color:#70250f}
 #conversation .entry a:hover{text-decoration-thickness:2px}
 #conversation .entry button{min-height:32px}
 @media(pointer:coarse){#conversation .entry button,#conversation .changeAlias,nav a,footer a{min-height:44px}nav a,footer a{display:inline-flex;align-items:center}}
-</style><header><a class="brand" href="../../../../index.html">Aubrey’s Arena</a><nav><a href="../../../../writing.html">Writing</a><a href="../../../../index.html#about">About</a><a href="../../../../feed.xml">RSS</a><a class="newsletter" href="#subscribe">Subscribe</a></nav></header><main><article class="legacy"><small>16 August 2017 · Chiemeka Alim</small><h1>Blogging with Jekyll!</h1><p>I just finished setting up my blog. It’s still very much green, as am I, still I decided to begin my ramblings.</p>
+</style><header><a class="brand" href="../../../../index.html">Aubrey’s Arena</a><nav><a href="../../../../writing.html">Writing</a><a href="../../../../index.html#about">About</a><a href="../../../../feed.xml">RSS</a><a class="newsletter" href="#subscribe">Subscribe</a></nav></header><main><article class="legacy"><small>16 August 2017 · Chiemeka Alim</small><h1>Blogging with Jekyll!</h1><img src="../../../../images/jekyll-logo.png" alt="Jekyll" width="249" height="115" style="display:block;width:min(100%,265px);height:auto;margin:26px auto;background:#203d34;border-radius:8px;padding:8px 15px"><p>I just finished setting up my blog. It’s still very much green, as am I, still I decided to begin my ramblings.</p>
 
 <p><br /></p>
 
@@ -269,24 +269,255 @@ Removing the includes in the `about.md` page fixes this.
  })
 })()
 </script>
-<aside id="comments" class="disqus">
-  <h3><i class="icon icon-comments-o"></i> Comments</h3>
-  <div id="disqus_thread"></div>
-  <script>
-    var disqus_config = function() {
-      this.page.url = 'https://iamlordaubrey.github.io/techie/2017/08/16/setting-up-a-blog-with-jekyll.html';
-      this.page.identifier = '/techie/2017/08/16/setting-up-a-blog-with-jekyll';
-    };
-    (function() {
-      var d = document,
-      s = d.createElement('script');
-      s.src = '//aubreys-arena.disqus.com/embed.js';
-      s.setAttribute('data-timestamp', +new Date());
-      (d.head || d.body).appendChild(s);
-    })();
-  </script>
-  <noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript" rel="nofollow">comments powered by Disqus.</a></noscript>
-</aside></article></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><script>(()=>{
+<div id="comments"><section id="conversation" data-api="https://aubrey-arena-comments.iamlordaubrey.workers.dev" data-article="setting-up-a-blog-with-jekyll"><div class="bar"><h2>Conversation</h2><span></span></div><p class="prompt">What did you use to set up your first blog?</p><div role="status" class="notice">Loading comments…</div></section><script>(async()=>{
+ const root=document.querySelector('#conversation')
+ const base=root.dataset.api, path='/comments/'+root.dataset.article
+ const key='arena:'+base
+ const make=(parent,tag,cls='',text='')=>{
+  const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n
+ }
+ const button=(parent,label,fn,cls='')=>{
+  const b=make(parent,'button',cls,label);b.type='button'
+  b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){error(e)}finally{b.disabled=false}}
+  return b
+ }
+ const status=root.querySelector('[role=status]'),count=root.querySelector('.bar span')
+ const error=e=>{status.textContent=e.message;status.scrollIntoView({block:'nearest'})}
+ const view=make(root,'div')
+ function highlight(hash){
+  if(!hash.startsWith('#comment-'))return
+  const row=document.getElementById(hash.slice(1))
+  if(!row||!view.contains(row))return
+  const hidden=row.closest('.children[hidden]')
+  if(hidden)hidden.parentElement.querySelector('button[aria-expanded="false"]')?.click()
+  row.scrollIntoView({block:'center'})
+  row.classList.remove('jumpHighlight')
+  void row.offsetWidth
+  row.classList.add('jumpHighlight')
+  row.onanimationend=()=>row.classList.remove('jumpHighlight')
+ }
+ if(typeof window!=='undefined'){
+  window.addEventListener('hashchange',()=>highlight(location.hash))
+  view.addEventListener('click',e=>{
+   const a=e.target.closest('a[href^="#comment-"]')
+   if(a&&a.hash===location.hash&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
+    e.preventDefault();highlight(a.hash)
+   }
+  })
+ }
+ function pinIcon(by){
+  const icon=make(by,'span','pinLabel')
+  icon.setAttribute('role','img')
+  icon.setAttribute('aria-label','Pinned by the author')
+  icon.title='Pinned by the author'
+  icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a1 1 0 0 1 0 2h-1v6l3 4v2h-7v5l-1 2-1-2v-5H4v-2l3-4V4H6a1 1 0 0 1 0-2Z"/></svg>'
+ }
+ async function api(url,method='GET',data){
+  const headers={}
+  if(data)headers['Content-Type']='application/json'
+  const session=localStorage.getItem(key)
+  if(session)headers.Authorization='Bearer '+session
+  const result=await fetch(base+url,{method,headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000)})
+  const out=await result.json()
+  if(!result.ok)throw new Error(out.error||'Try again later.')
+  return out
+ }
+ async function signin(provider){
+  const v=crypto.randomUUID()+crypto.randomUUID()
+  sessionStorage.setItem(key+'pkce',v)
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))
+  const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+  location.assign(base+'/auth/'+provider+'?challenge='+challenge+'&article='+encodeURIComponent(root.dataset.article))
+ }
+ const drafts=new Map()
+ async function mutate(method,data){
+  await api(path,method,data)
+  await load()
+ }
+ function composer(box,ref,edit=false){
+  const draft=edit?'edit:'+ref.id:ref?.id||'new'
+  const form=make(box,'form')
+  if(ref)make(form,'div','notice',edit?'Edit your comment':'Replying to '+ref.name)
+  const area=make(form,'textarea')
+  area.rows=3;area.maxLength=3000;area.required=true
+  area.placeholder=edit?'Edit comment':ref?'Write a reply…':'Join the conversation…'
+  area.setAttribute('aria-label',area.placeholder)
+  area.value=drafts.get(draft)??(edit?ref.body:'')
+  area.oninput=()=>{area.setCustomValidity('');drafts.set(draft,area.value)}
+  const submit=make(form,'button','submit',edit?'Save changes':ref?'Add reply':'Add comment')
+  if(ref){
+   button(form,'Cancel',()=>{drafts.delete(draft);form.remove()})
+   area.focus()
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(submit.disabled)return
+   if(!area.value.trim()){area.setCustomValidity('Write something before posting.');area.reportValidity();return}
+   submit.disabled=true
+   const caption=submit.textContent
+   submit.textContent=edit?'Saving…':'Posting…'
+   try{
+    const saved=await api(path,edit?'PATCH':'POST',{body:area.value,...(edit?{id:ref.id}:{target:ref?.id})})
+    drafts.delete(draft);await load()
+    document.getElementById('comment-'+(saved.id||ref?.id))?.scrollIntoView({block:'nearest'})
+   }catch(e){error(e)}finally{submit.disabled=false;submit.textContent=caption}
+  }
+ }
+ async function load(){
+  const data=await api(path)
+  let next=data.next
+  while(next){
+   const page=await api(path+'?after='+encodeURIComponent(next))
+   data.comments.push(...page.comments);next=page.next
+  }
+  const {me,comments,providers}=data
+  status.textContent='';view.replaceChildren()
+  const n=comments.filter(c=>c.status==='published').length
+  count.textContent=n+(n===1?' comment':' comments')
+  const ids=new Map(comments.map(c=>[c.id,c]))
+  const branches=new Map()
+  const pin=comments.find(c=>c.pinned)
+  for(const c of comments)if(c.parent){
+   if(!branches.has(c.parent))branches.set(c.parent,[])
+   const replies=branches.get(c.parent)
+   if(c.pinned)replies.unshift(c)
+   else replies.push(c)
+  }
+  function entry(box,c){
+   const row=make(box,'div','entry'+(c.author?' author':'')+(c.pinned?' pinned':''))
+   row.id='comment-'+c.id
+   make(row,'span','avatar',Array.from(c.name)[0]?.toUpperCase()||'–')
+   const body=make(row,'div')
+   if(c.status==='deleted'){make(body,'p','notice','Comment deleted');return body}
+   if(c.status==='hidden'){
+    make(body,'p','notice','Hidden by the author')
+    if(me?.author){
+     make(body,'p','',c.name+' · '+c.body)
+     button(body,'Restore',()=>mutate('POST',{id:c.id,action:'restore'}))
+    }
+    return body
+   }
+   const by=make(body,'div','byline',c.name)
+   if(c.author)make(by,'b','badge','Author')
+   if(c.pinned)pinIcon(by)
+   if(c.mine)make(by,'b','','You')
+   make(by,'time','',new Date(c.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+(c.updated!==c.created?' · edited':''))
+   const p=make(body,'p')
+   const dest=ids.get(c.target)
+   if(dest?.status==='published'){
+    const link=make(p,'a','tag','@'+dest.name)
+    link.href='#comment-'+dest.id
+    link.title=dest.body.slice(0,90)
+    p.append(' ')
+   }
+   if(dest&&dest.status!=='published')make(p,'span','notice',dest.status==='hidden'?'Reply to a hidden comment · ':'Reply to a deleted comment · ')
+   p.append(c.body)
+   const actions=make(body,'div'),slot=make(body,'div')
+   if(me){
+    const heart=button(actions,(c.liked?'♥ ':'♡ ')+c.hearts,()=>mutate('POST',{id:c.id,reaction:'heart',on:!c.liked}),'heart')
+    heart.setAttribute('aria-label',(c.liked?'Remove heart':'Add heart')+' · '+c.hearts)
+    heart.setAttribute('aria-pressed',String(!!c.liked))
+    button(actions,'Reply',()=>{slot.replaceChildren();composer(slot,c)},'reply')
+    if(me.author){
+     button(actions,c.pinned?'Unpin':'Pin',()=>mutate('POST',{id:c.id,action:c.pinned?'unpin':'pin'}))
+     if(!c.mine)button(actions,'Hide',()=>mutate('POST',{id:c.id,action:'hide'}))
+    }
+    if(c.mine){
+     button(actions,'Edit',()=>{slot.replaceChildren();composer(slot,c,true)})
+     button(actions,'Delete',()=>{
+      slot.replaceChildren()
+      make(slot,'div','notice','Delete your comment? Any replies will remain.')
+      button(slot,'Cancel',()=>slot.replaceChildren())
+      button(slot,'Confirm delete',async()=>{await mutate('DELETE',{id:c.id});drafts.delete('edit:'+c.id)},'reply')
+     })
+    }
+   }else if(c.hearts)make(actions,'span','heart','♡ '+c.hearts)
+   return body
+  }
+  const pinnedRoot=pin?.parent||pin?.id
+  for(const c of comments.filter(x=>!x.parent).sort((a,b)=>Number(b.id===pinnedRoot)-Number(a.id===pinnedRoot))){
+   const replies=branches.get(c.id)||[]
+   const visible=r=>r.status==='published'||(me?.author&&r.status==='hidden')
+   const total=replies.filter(visible).length
+   if(!visible(c)&&!total)continue
+   const box=make(view,'div','thread'),parent=entry(box,c)
+   if(total){
+    const sub=make(box,'div','children')
+    const label=total+(total===1?' reply':' replies')
+    const hasAuthor=replies.some(r=>r.author&&r.status==='published')
+    if(hasAuthor)make(parent,'span','notice','Author replied · ')
+    const toggle=button(parent,'Hide '+label,()=>{
+     sub.hidden=!sub.hidden
+     toggle.textContent=(sub.hidden?'Show ':'Hide ')+label
+     toggle.setAttribute('aria-expanded',String(!sub.hidden))
+    })
+    toggle.setAttribute('aria-expanded','true')
+    const referenced=new Set(replies.filter(visible).map(r=>r.target))
+    for(const item of replies)if(visible(item)||referenced.has(item.id))entry(sub,item)
+   }
+   if(c.id===pinnedRoot&&pin.parent){
+    const jump=make(box,'a','pinLink','Pinned reply by '+pin.name)
+    jump.href='#comment-'+pin.id
+    jump.onclick=()=>{const t=parent.querySelector('button[aria-expanded="false"]');if(t)t.click()}
+    box.prepend(jump)
+   }
+  }
+  const account=make(view,'div','invitation')
+  if(me){
+   const identity=make(account,'div','identity')
+   make(identity,'span','','Commenting as ')
+   make(identity,'strong','',me.name)
+   const editor=make(view,'form','aliasForm')
+   editor.hidden=true
+   const change=button(identity,'Change alias',()=>{
+    editor.hidden=false
+    field.value=me.name
+    feedback.textContent=''
+    field.focus();field.select()
+   },'changeAlias')
+   const label=make(editor,'label','','Public comment name')
+   const field=make(label,'input')
+   field.required=true;field.autocomplete='nickname';field.maxLength=80
+   make(editor,'p','notice','Up to 40 characters. This changes your name on past and future comments and replies.')
+   const feedback=make(editor,'div','notice')
+   feedback.setAttribute('role','alert')
+   const save=make(editor,'button','submit','Save alias')
+   const cancel=button(editor,'Cancel',()=>{editor.hidden=true;change.focus()})
+   editor.onsubmit=async e=>{
+    e.preventDefault()
+    if(save.disabled)return
+    change.disabled=save.disabled=cancel.disabled=true
+    try{
+     await api('/profile','PATCH',{name:field.value})
+     await load()
+     view.querySelector('.changeAlias')?.focus({preventScroll:true})
+    }catch(e){feedback.textContent=e.message}
+    finally{change.disabled=save.disabled=cancel.disabled=false}
+   }
+   if(!root.hasAttribute('data-sample'))button(account,'Sign out',async()=>{await api('/session','DELETE',{});localStorage.removeItem(key);window.dispatchEvent(new Event('arena-session'));drafts.clear();await load()})
+   composer(view)
+  }else{
+   for(const [provider,label] of [['google','Google'],['github','GitHub']]){
+    if(providers.includes(provider))button(account,'Continue with '+label,()=>signin(provider))
+   }
+  }
+  if(!root.hasAttribute('data-sample'))make(view,'p','notice','Your comment name and posts will be public. Comments may move with the article to a new platform.')
+ }
+ try{
+  const code=location.hash.match(/^#arena=([0-9a-f]{64})$/)?.[1]
+  if(code){
+   history.replaceState(null,'','#conversation')
+   const verifier=sessionStorage.getItem(key+'pkce')
+   sessionStorage.removeItem(key+'pkce')
+   const result=await api('/session','POST',{code,verifier})
+   localStorage.setItem(key,result.session);window.dispatchEvent(new Event('arena-session'))
+   root.scrollIntoView()
+  }
+  await load()
+  if(location.hash?.startsWith('#comment-'))highlight(location.hash)
+ }catch(e){error(e);button(view,'Retry',load)}
+})()
+</script></div></article></main><footer><small>Est. 2017. Resumed 2027.</small><a href="https://github.com/iamlordaubrey">GitHub</a><a href="https://www.linkedin.com/in/chiemekaalim/">LinkedIn</a></footer><script>(()=>{
  const api='https://aubrey-arena-comments.iamlordaubrey.workers.dev'
  const key='arena:'+api
  const link=document.createElement('a')

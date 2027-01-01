@@ -223,7 +223,7 @@ a:active,summary:active{color:#70250f}
   sessionStorage.setItem(key+'pkce',v)
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))
   const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
-  location.assign(base+'/auth/'+provider+'?challenge='+challenge)
+  location.assign(base+'/auth/'+provider+'?challenge='+challenge+'&article='+encodeURIComponent(root.dataset.article))
  }
  const drafts=new Map()
  async function mutate(method,data){
